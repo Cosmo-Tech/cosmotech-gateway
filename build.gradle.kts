@@ -35,7 +35,7 @@ java.sourceCompatibility = JavaVersion.VERSION_25
 val kotlinJvmTarget = 25
 val kotlinVersion = "2.4"
 // Checks
-val detektVersion = "2.0.0-alpha.6"
+val detektVersion = "2.0.0-alpha.7"
 val detektKotlinVersion = "2.4.10"
 val jacksonBom = "3.3.0"
 val bcpkixVersion = "1.87"
