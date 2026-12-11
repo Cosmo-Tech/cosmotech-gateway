@@ -90,7 +90,7 @@ configurations
       }
     }
 
-extra["springCloudVersion"] = "2025.1.2"
+extra["springCloudVersion"] = "2026.0.0"
 
 dependencyLocking {
   lockAllConfigurations()
