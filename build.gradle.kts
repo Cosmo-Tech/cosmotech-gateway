@@ -19,7 +19,7 @@ plugins {
   kotlin("jvm") version kotlinVersion
   kotlin("plugin.spring") version kotlinVersion
   id("project-report")
-  id("dev.detekt") version "2.0.0-alpha.6"
+  id("dev.detekt") version "2.0.0-alpha.7"
   id("com.google.cloud.tools.jib") version "3.5.5" apply true
   id("com.diffplug.spotless") version "8.12.0" apply true
   id("org.cyclonedx.bom") version "3.6.1" apply true
