@@ -109,6 +109,13 @@ class SecurityConfig(private val properties: CsmGatewayProperties) {
                 )
                 .permitAll()
           }
+          exchange
+              .matchers(
+                  ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET, "/files/**"),
+                  ServerWebExchangeMatchers.pathMatchers(HttpMethod.HEAD, "/files/**"),
+              )
+              .permitAll()
+
           exchange.anyExchange().authenticated()
         }
         .cors { cors -> cors.configurationSource(corsConfigurationSource) }
