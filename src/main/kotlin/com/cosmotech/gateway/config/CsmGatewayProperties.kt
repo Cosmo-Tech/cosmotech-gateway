@@ -31,6 +31,9 @@ class CsmGatewayProperties(
 
       /** CORS configuration */
       val cors: Cors = Cors(),
+
+      /** MCP configuration */
+      val mcp: Mcp = Mcp(),
   ) {
     data class CsmAuthorization(
         val principal: String = "preferred_username",
@@ -64,6 +67,19 @@ class CsmGatewayProperties(
 
         /** Preflight response cache duration, in seconds */
         val maxAge: Long = 3600,
+    )
+
+    data class Mcp(
+
+        /**
+         * Maps each MCP endpoint path to its resource metadata URL. The URL applies to both the
+         * exact path and all its subpaths.
+         */
+        val resourceMetadataDefinitions: Map<String, String> =
+            mapOf(
+                "/run-api/mcp" to
+                    "http://localhost:8080/run-api/.well-known/oauth-protected-resource",
+            ),
     )
   }
 

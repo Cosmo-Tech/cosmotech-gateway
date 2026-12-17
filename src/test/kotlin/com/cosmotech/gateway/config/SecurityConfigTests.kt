@@ -197,6 +197,21 @@ class SecurityConfigTests {
   }
 
   @Test
+  fun `anonymous MCP request gets 401 with protected resource metadata challenge`() {
+    withClient { client ->
+      client
+          .call(HttpMethod.POST, "/run-api/mcp")
+          .expectStatus()
+          .isUnauthorized
+          .expectHeader()
+          .valueEquals(
+              HttpHeaders.WWW_AUTHENTICATE,
+              "Bearer resource_metadata=\"$serverUrl/run-api/.well-known/oauth-protected-resource\"",
+          )
+    }
+  }
+
+  @Test
   fun `anonymous request accepting any media type gets 401 not a login redirect`() {
     withClient { client ->
       client
@@ -318,11 +333,19 @@ class SecurityConfigTests {
   private fun gatewayProperties() =
       CsmGatewayProperties(
           CsmGatewayProperties.Gateway(
-              contextPath = "/",
+              contextPath = "/context",
               port = 8080,
               identityProvider =
                   CsmGatewayProperties.CsmIdentityProvider(
                       identity = CsmGatewayProperties.CsmIdentityProvider.CsmIdentity(),
+                  ),
+              mcp =
+                  CsmGatewayProperties.Gateway.Mcp(
+                      resourceMetadataDefinitions =
+                          mapOf(
+                              "/run-api/mcp" to
+                                  "$serverUrl/run-api/.well-known/oauth-protected-resource",
+                          ),
                   ),
           ),
       )

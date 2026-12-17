@@ -16,8 +16,8 @@ import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder
 import org.springframework.security.web.server.DelegatingServerAuthenticationEntryPoint
 import org.springframework.security.web.server.SecurityWebFilterChain
-import org.springframework.security.web.server.ServerAuthenticationEntryPoint
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationEntryPoint
+import org.springframework.security.web.server.util.matcher.AndServerWebExchangeMatcher
 import org.springframework.security.web.server.util.matcher.MediaTypeServerWebExchangeMatcher
 import org.springframework.security.web.server.util.matcher.NegatedServerWebExchangeMatcher
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher
@@ -52,22 +52,52 @@ class SecurityConfig(private val properties: CsmGatewayProperties) {
         setIgnoredMediaTypes(setOf(MediaType.ALL))
       }
 
-  private val authenticationEntryPoint =
-      DelegatingServerAuthenticationEntryPoint(
-              DelegatingServerAuthenticationEntryPoint.DelegateEntry(
+  private fun authenticationEntryPointForMCP():
+      List<DelegatingServerAuthenticationEntryPoint.DelegateEntry> {
+    val result = mutableListOf<DelegatingServerAuthenticationEntryPoint.DelegateEntry>()
+    val resourceMetadataDefinitions = properties.gateway.mcp.resourceMetadataDefinitions
+    // val contextPath = properties.gateway.contextPath
+    resourceMetadataDefinitions.forEach { (path, resourceMetadataUrl) ->
+      result.add(
+          DelegatingServerAuthenticationEntryPoint.DelegateEntry(
+              AndServerWebExchangeMatcher(
+                  ServerWebExchangeMatchers.pathMatchers(path, "$path/**"),
                   NegatedServerWebExchangeMatcher(browserNavigationMatcher),
-                  ServerAuthenticationEntryPoint { exchange, _ ->
-                    exchange.response.statusCode = HttpStatus.UNAUTHORIZED
-                    exchange.response.headers.set(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
-                    exchange.response.setComplete()
-                  },
               ),
-          )
-          .apply {
-            setDefaultEntryPoint(
-                RedirectServerAuthenticationEntryPoint("/oauth2/authorization/keycloak-client"),
+          ) { exchange, _ ->
+            exchange.response.statusCode = HttpStatus.UNAUTHORIZED
+            exchange.response.headers.set(
+                HttpHeaders.WWW_AUTHENTICATE,
+                "Bearer resource_metadata=\"${resourceMetadataUrl}\"",
             )
-          }
+            exchange.response.setComplete()
+          },
+      )
+    }
+    return result
+  }
+
+  private fun authenticationEntryPoints(): DelegatingServerAuthenticationEntryPoint {
+    val entrypoints = mutableListOf<DelegatingServerAuthenticationEntryPoint.DelegateEntry>()
+    entrypoints.addAll(authenticationEntryPointForMCP())
+
+    val regularEntrypoint =
+        DelegatingServerAuthenticationEntryPoint.DelegateEntry(
+            NegatedServerWebExchangeMatcher(browserNavigationMatcher),
+        ) { exchange, _ ->
+          exchange.response.statusCode = HttpStatus.UNAUTHORIZED
+          exchange.response.headers.set(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
+          exchange.response.setComplete()
+        }
+
+    entrypoints.add(regularEntrypoint)
+
+    return DelegatingServerAuthenticationEntryPoint(entrypoints).apply {
+      setDefaultEntryPoint(
+          RedirectServerAuthenticationEntryPoint("/oauth2/authorization/keycloak-client"),
+      )
+    }
+  }
 
   // CSRF only applies to unsafe requests that authenticated by the session cookie. Requests with
   // an Authorization header are exempt, even when a session cookie is also sent (e.g. Swagger UI).
@@ -121,7 +151,7 @@ class SecurityConfig(private val properties: CsmGatewayProperties) {
         .cors { cors -> cors.configurationSource(corsConfigurationSource) }
         .csrf { csrf -> csrf.requireCsrfProtectionMatcher(sessionCookieCsrfMatcher) }
         .exceptionHandling { exceptions ->
-          exceptions.authenticationEntryPoint(authenticationEntryPoint)
+          exceptions.authenticationEntryPoint(authenticationEntryPoints())
         }
         .oauth2Login(Customizer.withDefaults())
         .oauth2ResourceServer { oauth2 ->
