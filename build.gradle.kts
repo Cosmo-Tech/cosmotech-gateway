@@ -24,6 +24,7 @@ plugins {
   id("com.diffplug.spotless") version "8.12.0" apply true
   id("org.cyclonedx.bom") version "3.6.1" apply true
   id("org.sonarqube") version "7.6.0.18749"
+  id("com.gorylenko.gradle-git-properties") version "4.0.2" apply true
 }
 
 group = "com.cosmotech"
@@ -115,16 +116,27 @@ tasks.cyclonedxBom {
 // ./gradlew sonar -Dsonar.token=yourAuthenticationToken
 sonar {
   properties {
-    var sonarProjectKey =
+    val sonarProjectKey =
         project.findProperty("sonar.projectKey")?.toString() ?: System.getenv("SONAR_PROJECT_KEY")
-    var sonarHostUrl =
+    val sonarHostUrl =
         project.findProperty("sonar.host.url")?.toString() ?: System.getenv("SONAR_HOST_URL")
-    var sonarProjectName =
+    val sonarProjectName =
         project.findProperty("sonar.projectName")?.toString() ?: System.getenv("SONAR_PROJECT_NAME")
     property("sonar.projectKey", sonarProjectKey)
     property("sonar.host.url", sonarHostUrl)
     property("sonar.projectName", sonarProjectName)
   }
+}
+
+gitProperties {
+  keys =
+      mutableListOf(
+          "git.branch",
+          "git.build.version",
+          "git.commit.id",
+          "git.commit.id.abbrev",
+          "git.dirty",
+      )
 }
 
 configure<SpotlessExtension> {
