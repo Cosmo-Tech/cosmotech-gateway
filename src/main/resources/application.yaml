@@ -21,6 +21,9 @@ csm:
         serverUrls: {}
       authorization:
         cookie-name: SESSION
+      error:
+        # Destination of the back link on error pages (absolute URL or root-relative path).
+        back-url: /
       cors:
         allowed-origins:
           - "http://localhost:3000"
