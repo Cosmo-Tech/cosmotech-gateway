@@ -32,9 +32,17 @@ class CsmGatewayProperties(
       /** CORS configuration */
       val cors: Cors = Cors(),
 
+      /** Error page configuration */
+      val error: Error = Error(),
+
       /** MCP configuration */
       val mcp: Mcp = Mcp(),
   ) {
+    data class Error(
+        /** Destination of the back link on error pages */
+        val backUrl: String = "/",
+    )
+
     data class CsmAuthorization(
         val principal: String = "preferred_username",
 

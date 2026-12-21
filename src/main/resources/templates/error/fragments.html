@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Error page fragments</title>
+  <style th:fragment="styles">
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #192a30;
+      color: #eef4f7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .container {
+      max-width: 64rem;
+      padding: 2rem;
+      text-align: center;
+    }
+    .error-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .warning-icon {
+      flex: 0 0 auto;
+      width: 4.5rem;
+      height: 4.5rem;
+      color: #ffa000;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .error-code {
+      font-size: 1.3em;
+      font-weight: 700;
+    }
+    p {
+      margin: 1.25rem 0;
+      font-size: 1.125rem;
+      line-height: 1.5;
+    }
+    a {
+      color: #ffa000;
+      font-size: 1.125rem;
+      font-weight: 600;
+      text-underline-offset: 0.2em;
+    }
+    a:hover {
+      color: #ffc04d;
+    }
+    a:focus-visible {
+      outline: 2px solid #ffa000;
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+  <svg th:fragment="warningIcon" class="warning-icon" viewBox="0 0 64 64" fill="none"
+       stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true" focusable="false">
+    <path d="M27.5 8.5a5.2 5.2 0 0 1 9 0l24 42A5.2 5.2 0 0 1 56 58H8a5.2 5.2 0 0 1-4.5-7.5l24-42Z"/>
+    <path d="M32 22v15"/>
+    <path d="M32 47h.01"/>
+  </svg>
+</body>
+</html>
+
