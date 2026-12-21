@@ -85,6 +85,7 @@ spring:
 # See docs/openapi-aggregation.md for the full list of available configuration keys.
 springdoc:
   swagger-ui:
+    filter: true
     path: "${csm.platform.gateway.swagger-ui.path:/swagger-ui.html}"
     use-root-path: "${csm.platform.gateway.swagger-ui.use-root-path:true}"
     # Reuses the OAuth authorization across aggregated services and page reloads.
@@ -104,7 +105,6 @@ springdoc:
       scopes: "${csm.platform.gateway.swagger-ui.oauth.scopes:openid,email,profile}"
       use-basic-authentication-with-access-code-grant: "${csm.platform.gateway.swagger-ui.oauth.use-basic-authentication-with-access-code-grant:false}"
       use-pkce-with-authorization-code-grant: "${csm.platform.gateway.swagger-ui.oauth.use-pkce-with-authorization-code-grant:true}"
-
 ---
 # Any profile other than 'dev' (prod, docker, ...) switches to JSON console logs,
 # meant to be scraped by log aggregators (ELK, Loki, ...); MDC fields set by
