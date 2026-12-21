@@ -8,12 +8,13 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 import reactor.core.publisher.Mono
 
-@Tag(name = "Meta")
+@Tag(name = "meta")
 @RestController
 class GatewayController(private val gitInfoProperties: GitProperties) {
 
-  @GetMapping(value = ["/about"])
-  fun about(): Mono<AboutResponse> = Mono.just(AboutResponse(versionInfo()))
+  val version = AboutResponse(versionInfo())
+
+  @GetMapping(value = ["/about"]) fun about(): Mono<AboutResponse> = Mono.just(version)
 
   private fun versionInfo(): VersionInfo {
     val versionParts = gitInfoProperties.get("build.version")!!.split("-", limit = 2)
