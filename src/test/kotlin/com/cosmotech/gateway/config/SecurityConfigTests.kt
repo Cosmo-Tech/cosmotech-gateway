@@ -302,6 +302,25 @@ class SecurityConfigTests {
   }
 
   @Test
+  fun `additional public endpoints permit only configured GET paths`() {
+    withClient(listOf("/run-api/about", "/other-api/public/**")) { client ->
+      client.call(HttpMethod.GET, "/about").expectStatus().isOk
+      client.call(HttpMethod.GET, "/run-api/about").expectStatus().isOk
+      client.call(HttpMethod.GET, "/other-api/public/info").expectStatus().isOk
+      client.call(HttpMethod.GET, "/run-api/private").expectStatus().isUnauthorized
+      client.call(HttpMethod.POST, "/run-api/about").expectStatus().isUnauthorized
+      client.call(HttpMethod.HEAD, "/run-api/about").expectStatus().isUnauthorized
+    }
+  }
+
+  @Test
+  fun `additional public endpoints are empty by default`() {
+    withClient { client ->
+      client.call(HttpMethod.GET, "/run-api/about").expectStatus().isUnauthorized
+    }
+  }
+
+  @Test
   fun `protected resource metadata of a proxied service stays reachable anonymously`() {
     withClient { client ->
       client
@@ -311,8 +330,11 @@ class SecurityConfigTests {
     }
   }
 
-  private fun withClient(block: (WebTestClient) -> Unit) {
-    runner().run { context ->
+  private fun withClient(
+      additionalPublicEndpoints: List<String> = emptyList(),
+      block: (WebTestClient) -> Unit,
+  ) {
+    runner(additionalPublicEndpoints).run { context ->
       block(
           WebTestClient.bindToApplicationContext(context.sourceApplicationContext)
               .apply(springSecurity())
@@ -321,16 +343,19 @@ class SecurityConfigTests {
     }
   }
 
-  private fun runner() =
+  private fun runner(additionalPublicEndpoints: List<String>) =
       ReactiveWebApplicationContextRunner()
           .withUserConfiguration(SecurityConfig::class.java, TestRoutesConfig::class.java)
-          .withBean(CsmGatewayProperties::class.java, { gatewayProperties() })
+          .withBean(
+              CsmGatewayProperties::class.java,
+              { gatewayProperties(additionalPublicEndpoints) },
+          )
           .withPropertyValues(
               "spring.security.oauth2.resourceserver.jwt.jwk-set-uri=" +
                   "http://127.0.0.1:${jwksServer.address.port}/certs",
           )
 
-  private fun gatewayProperties() =
+  private fun gatewayProperties(additionalPublicEndpoints: List<String>) =
       CsmGatewayProperties(
           CsmGatewayProperties.Gateway(
               contextPath = "/context",
@@ -347,6 +372,7 @@ class SecurityConfigTests {
                                   "$serverUrl/run-api/.well-known/oauth-protected-resource",
                           ),
                   ),
+              additionalPublicEndpoints = additionalPublicEndpoints,
           ),
       )
 
@@ -405,6 +431,9 @@ class SecurityConfigTests {
     fun testRoutes(): RouterFunction<ServerResponse> =
         RouterFunctions.route()
             .GET("/about") { ServerResponse.ok().build() }
+            .GET("/run-api/about") { ServerResponse.ok().build() }
+            .POST("/run-api/about") { ServerResponse.ok().build() }
+            .GET("/other-api/public/info") { ServerResponse.ok().build() }
             .GET("/run-api/.well-known/oauth-protected-resource/mcp") {
               ServerResponse.ok().build()
             }

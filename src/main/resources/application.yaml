@@ -16,6 +16,8 @@ server:
 csm:
   platform:
     gateway:
+      # Additional paths allowing anonymous GET requests.
+      additional-public-endpoints: []
       openApiAggregation:
         enabled: true
         serverUrls: {}

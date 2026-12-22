@@ -132,7 +132,7 @@ class SecurityConfig(private val properties: CsmGatewayProperties) {
               )
               .permitAll()
 
-          endpointSecurityPublic.forEach { path ->
+          (endpointSecurityPublic + properties.gateway.additionalPublicEndpoints).forEach { path ->
             exchange
                 .matchers(
                     ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET, path),
