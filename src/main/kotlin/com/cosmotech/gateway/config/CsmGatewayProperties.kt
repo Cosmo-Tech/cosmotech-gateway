@@ -37,6 +37,9 @@ class CsmGatewayProperties(
 
       /** MCP configuration */
       val mcp: Mcp = Mcp(),
+
+      /** Additional paths that allow anonymous GET requests */
+      val additionalPublicEndpoints: List<String> = emptyList(),
   ) {
     data class Error(
         /** Destination of the back link on error pages */

@@ -162,5 +162,36 @@ class GatewayApplicationTests {
         mapOf("/openapi/api" to "/tenant/gateway-api"),
         properties.gateway.openApiAggregation.serverUrls,
     )
+    assertEquals(emptyList<String>(), properties.gateway.additionalPublicEndpoints)
+  }
+
+  @Test
+  fun `additional public endpoints bind from YAML`() {
+    val yaml =
+        """
+        csm:
+            platform:
+                gateway:
+                    contextPath: /
+                    port: 8060
+                    identityProvider:
+                        identity:
+                            clientId: gateway-client
+                    additional-public-endpoints:
+                        - /run-api/about
+                        - /other-api/public/**
+        """
+            .trimIndent()
+    val propertySource =
+        YamlPropertySourceLoader().load("test", ByteArrayResource(yaml.toByteArray())).first()
+    val properties =
+        Binder(ConfigurationPropertySources.from(propertySource).filterNotNull())
+            .bind("csm.platform", Bindable.of(CsmGatewayProperties::class.java))
+            .get()
+
+    assertEquals(
+        listOf("/run-api/about", "/other-api/public/**"),
+        properties.gateway.additionalPublicEndpoints,
+    )
   }
 }

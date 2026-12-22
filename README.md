@@ -97,6 +97,7 @@ To start the application locally:
 | `csm.platform.gateway.identityProvider.identity.clientId` | Public Keycloak client shared by the gateway and Swagger UI | `idp-gateway-client` |
 | `csm.platform.gateway.authorization.principal` | Token claim used as the user principal name | `email` (default `preferred_username`) |
 | `csm.platform.gateway.authorization.cookie-name` | Session cookie name, also applied to `server.reactive.session.cookie.name` | `SESSION` (default) |
+| `csm.platform.gateway.additional-public-endpoints` | Additional paths allowing anonymous GET requests | `/run-api/about` (default: empty list) |
 | `csm.platform.gateway.cors.allowed-origins` | Origins allowed to make credentialed cross-origin requests (no wildcard) | `http://localhost:3000`, `http://localhost:8060`, `http://localhost:8080` (default list) |
 | `csm.platform.gateway.cors.allowed-methods` | HTTP methods allowed cross-origin | `GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS` (default) |
 | `csm.platform.gateway.cors.allowed-headers` | Request headers allowed cross-origin | `*` (default) |
@@ -121,8 +122,22 @@ keep both in sync when changing them.
 - **Public endpoints** (anonymous `GET`): `/about`, `/actuator/prometheus`, `/actuator/health/**`,
   `/actuator/info`, the Swagger UI, the OpenAPI documents (`/v3/api-docs`, `/openapi/**`), and the protected
   resource metadata `/*/.well-known/oauth-protected-resource/**` that MCP clients use to discover the
-  authorization server. `OPTIONS` requests are always allowed for CORS preflight.
+  authorization server. `/files/**` also allows anonymous `GET` and `HEAD`. `OPTIONS` requests are always
+  allowed for CORS preflight.
 - **CORS** allows only the origins listed in `csm.platform.gateway.cors.allowed-origins`, with credentials.
+
+Additional anonymous `GET` paths can be configured relative to the gateway's base path. Spring path
+patterns such as `/**` are supported; other methods remain protected as above. This setting does not
+create gateway routes or change downstream service security.
+
+```yaml
+csm:
+  platform:
+    gateway:
+      additional-public-endpoints:
+        - /run-api/about
+        - /other-api/public/**
+```
 
 The main [application.yaml](src/main/resources/application.yaml) derives Spring Security's issuer, JWK,
 authorization and token endpoints from these identity-provider values. The shared client must be public,
