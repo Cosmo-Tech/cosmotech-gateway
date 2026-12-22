@@ -322,9 +322,9 @@ class SecurityConfigTests {
 
   @Test
   fun `protected resource metadata of a proxied service stays reachable anonymously`() {
-    withClient { client ->
+    withClient(listOf("/run-api/.well-known/oauth-protected-resource")) { client ->
       client
-          .call(HttpMethod.GET, "/run-api/.well-known/oauth-protected-resource/mcp")
+          .call(HttpMethod.GET, "/run-api/.well-known/oauth-protected-resource")
           .expectStatus()
           .isOk
     }
@@ -434,7 +434,7 @@ class SecurityConfigTests {
             .GET("/run-api/about") { ServerResponse.ok().build() }
             .POST("/run-api/about") { ServerResponse.ok().build() }
             .GET("/other-api/public/info") { ServerResponse.ok().build() }
-            .GET("/run-api/.well-known/oauth-protected-resource/mcp") {
+            .GET("/run-api/.well-known/oauth-protected-resource") {
               ServerResponse.ok().build()
             }
             .GET("/api/items") { ServerResponse.ok().build() }

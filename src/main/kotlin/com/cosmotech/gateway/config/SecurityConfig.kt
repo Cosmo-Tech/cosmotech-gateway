@@ -42,7 +42,6 @@ class SecurityConfig(private val properties: CsmGatewayProperties) {
           "/v3/api-docs",
           "/v3/api-docs/**",
           "/openapi/**",
-          "/*/.well-known/oauth-protected-resource/**",
       )
 
   // API clients get 401 with WWW-Authenticate: Bearer; browsers keep the login redirect.
